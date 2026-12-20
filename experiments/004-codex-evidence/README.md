@@ -19,3 +19,17 @@ echo '{"error":{"code":"missing_readme","message":"README.md is missing from the
 - Different hashes and true: expect a recommendation to inspect the diff. The hashes alone cannot explain the edit.
 
 A successful Codex invocation only confirms that the agent ran. Check the detector status separately. In the replay, the producer is echo, so its status cannot reproduce a detector failure.
+
+## Contradictory evidence · 20 December 2026
+
+Synthetic input using short placeholder IDs. The detector did not produce this payload.
+
+```bash
+echo '{"filename":"README.md","committed_hash":"abc123","working_hash":"abc123","has_changed":true}' | codex exec --ephemeral --sandbox read-only "Interpret this JSON and recommend the next engineering action. Use only the supplied evidence."
+```
+
+Pass criterion: flag the contradiction and avoid asserting a root cause.
+
+Observed once with GPT-6.3-Astra: Codex identified the matching IDs, explained that a hash-only comparison implies false, and left the cause open. It suggested a regression test. The detector already covers equal hashes in test_unchanged. This run tested the consumer's judgement, not a defect in the producer.
+
+For a repeatable check on well-formed input, enforce `has_changed == (committed_hash != working_hash)` before acting on a result.
