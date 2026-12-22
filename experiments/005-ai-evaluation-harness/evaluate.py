@@ -1,3 +1,5 @@
+import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import subprocess
@@ -21,7 +23,7 @@ def parse_response(output):
     reasoning = response.get("reasoning")
     if not isinstance(reasoning, str) or not reasoning.strip():
         raise ValueError("Missing explanation")
-    return response["classification"]
+    return response["classification"], reasoning
 
 
 def classify(evidence):
@@ -38,28 +40,66 @@ def classify(evidence):
 
 def evaluate(case):
     start = time.perf_counter()
+    actual = reasoning = error = None
     try:
-        actual = classify(case["evidence"])
+        actual, reasoning = classify(case["evidence"])
     except subprocess.TimeoutExpired:
-        actual = "TIMEOUT"
+        error = "TIMEOUT"
     except ValueError:
-        actual = "INVALID_RESPONSE"
+        error = "INVALID_RESPONSE"
     except (OSError, subprocess.CalledProcessError):
-        actual = "CLI_ERROR"
+        error = "CLI_ERROR"
 
     return {
-        "scenario": case["scenario"],
-        "expected": case["expected"],
-        "actual": actual,
-        "result": "PASS" if actual == case["expected"] else "FAIL",
+        "classification": actual,
+        "error": error,
+        "reasoning": reasoning,
+        "result": "ERROR" if error else ("PASS" if actual == case["expected"] else "FAIL"),
         "duration_seconds": round(time.perf_counter() - start, 3),
     }
 
 
-def main():
+def evaluate_scenario(case, runs):
+    attempts = [evaluate(case) for _ in range(runs)]
+    labels = Counter(a["classification"] for a in attempts if not a["error"])
+    valid = sum(labels.values())
+    passed = labels[case["expected"]]
+    durations = [a["duration_seconds"] for a in attempts]
+    row = {
+        "scenario": case["scenario"],
+        "expected": case["expected"],
+        "result": "PASS" if passed == runs else "FAIL",
+        "pass_percentage": round(100 * passed / runs, 2),
+        "classification_consistency": max(labels.values()) / valid if valid else None,
+        "average_latency_seconds": round(sum(durations) / runs, 3),
+        "min_latency_seconds": min(durations),
+        "max_latency_seconds": max(durations),
+        "execution_errors": runs - valid,
+        "incorrect_classifications": valid - passed,
+        "attempts": attempts,
+    }
+    if runs == 1:
+        # Preserve the original single-run report fields.
+        attempt = attempts[0]
+        row["actual"] = attempt["error"] or attempt["classification"]
+        row["duration_seconds"] = attempt["duration_seconds"]
+    return row
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Evaluate README comparison scenarios.")
+    parser.add_argument("--runs", type=int, default=1, help="Attempts per scenario (default 1)")
+    parser.add_argument("--output", type=Path, default=Path("report.json"),
+                        help="JSON report path (default report.json)")
+    args = parser.parse_args(argv)
+    if args.runs < 1:
+        parser.error("--runs must be a positive integer")
+
     cases = json.loads(CASES.read_text(encoding="utf-8"))
-    report = [evaluate(case) for case in cases]
-    print(json.dumps(report, indent=2))
+    report = [evaluate_scenario(case, args.runs) for case in cases]
+    output = json.dumps(report, indent=2)
+    args.output.write_text(output + "\n", encoding="utf-8")
+    print(output)
     return int(any(row["result"] == "FAIL" for row in report))
 
 
