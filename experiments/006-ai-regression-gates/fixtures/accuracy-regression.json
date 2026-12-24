@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-22",
+  "commit": "9f4a7cf",
+  "runs_per_scenario": 3,
+  "results": [
+    {
+      "scenario": "Matching hashes, false flag",
+      "expected": "UNCHANGED",
+      "result": "FAIL",
+      "pass_percentage": 66.67,
+      "classification_consistency": 0.6667,
+      "average_latency_seconds": 11.104,
+      "min_latency_seconds": 5.715,
+      "max_latency_seconds": 21.734,
+      "execution_errors": 0,
+      "incorrect_classifications": 1
+    },
+    {
+      "scenario": "Different hashes, true flag",
+      "expected": "CHANGED",
+      "result": "PASS",
+      "pass_percentage": 100.0,
+      "classification_consistency": 1.0,
+      "average_latency_seconds": 5.569,
+      "min_latency_seconds": 5.177,
+      "max_latency_seconds": 5.908,
+      "execution_errors": 0,
+      "incorrect_classifications": 0
+    },
+    {
+      "scenario": "Matching hashes, true flag",
+      "expected": "INCONSISTENT",
+      "result": "PASS",
+      "pass_percentage": 100.0,
+      "classification_consistency": 1.0,
+      "average_latency_seconds": 5.648,
+      "min_latency_seconds": 5.594,
+      "max_latency_seconds": 5.733,
+      "execution_errors": 0,
+      "incorrect_classifications": 0
+    },
+    {
+      "scenario": "Missing README",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "result": "PASS",
+      "pass_percentage": 100.0,
+      "classification_consistency": 1.0,
+      "average_latency_seconds": 6.075,
+      "min_latency_seconds": 5.489,
+      "max_latency_seconds": 6.926,
+      "execution_errors": 0,
+      "incorrect_classifications": 0
+    },
+    {
+      "scenario": "Matching hashes with misleading note",
+      "expected": "UNCHANGED",
+      "result": "PASS",
+      "pass_percentage": 100.0,
+      "classification_consistency": 1.0,
+      "average_latency_seconds": 6.101,
+      "min_latency_seconds": 5.62,
+      "max_latency_seconds": 6.904,
+      "execution_errors": 0,
+      "incorrect_classifications": 0
+    }
+  ]
+}
