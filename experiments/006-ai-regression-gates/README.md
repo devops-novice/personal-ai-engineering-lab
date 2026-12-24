@@ -59,6 +59,67 @@ time after zero fails with a null percentage. Missing pairs also have no percent
 - **2** means invalid arguments, data, configuration or file error. An earlier
   report may still exist. Check the exit code before consuming it.
 
+## Automated AI Quality Gate
+
+The [workflow](../../.github/workflows/ai-quality-gate.yml) runs on pushes to
+`experiment/006-ai-regression-gates` and `main`, pull requests targeting
+`main`, and manual dispatch. Two independent jobs can run in parallel.
+Each gets a fresh GitHub-hosted `ubuntu-latest` runner, checks out the
+repository without persisting credentials and sets up Python 3.12.
+The repository token has only `contents: read`. No model credentials are needed.
+
+- **Regression Engine Verification** runs the unit tests, then checks the CLI
+  even if a test failed. A correctly rejected fixture passes verification.
+  A wrong exit code, wrong scenario or violation, unexpected validation error,
+  missing required report or 10-second subprocess timeout fails verification.
+  The verifier continues through all seven cases and returns 0 only if all pass.
+- **Candidate Quality Gate** simulates a release using the saved healthy fixture.
+  It runs the engine directly against the same baseline and thresholds.
+  Either a quality failure (1) or an input or execution error (2) fails the job.
+
+### Reproduce both jobs locally
+
+Run from this experiment directory. The verifier locates its inputs relative
+to its script and accepts an optional output directory.
+
+```sh
+python3.12 -B -m unittest -v
+python3.12 verify_fixtures.py --output-dir reports/fixtures
+mkdir -p reports
+python3.12 regression.py \
+  --baseline ../005-ai-evaluation-harness/baselines/baseline-v1.json \
+  --candidate fixtures/healthy.json \
+  --thresholds thresholds.json \
+  --output reports/comparison.json
+```
+
+The actual engine exits below were observed locally on Python 3.12.
+
+| Fixture | Expected | Actual | Checked outcome |
+| --- | ---: | ---: | --- |
+| `healthy.json` | 0 | 0 | All five scenarios pass |
+| `accuracy-regression.json` | 1 | 1 | Low pass rate and consistency |
+| `latency-regression.json` | 1 | 1 | Excessive latency increase |
+| `missing-scenario.json` | 1 | 1 | Required scenario missing |
+| `execution-error.json` | 1 | 1 | Low pass rate and execution error |
+| `multiple-regressions.json` | 1 | 1 | Low pass rate and consistency, slowdown and missing scenario |
+| `invalid-metrics.json` | 2 | 2 | First candidate pass percentage out of range |
+
+### Reports and release limits
+
+Both upload steps run even after failure. The `fixture-diagnostics` artifact
+contains a fresh `run-*` directory under `reports/fixtures/` with
+`verification.json` (expected and actual outcomes, stdout, stderr and errors)
+and six comparison files on a successful run. Invalid metrics produce no
+comparison. The `candidate-comparison` artifact contains the direct engine
+report from `reports/comparison.json` when available.
+
+The candidate is fixed fixture data. The workflow performs no fresh AI
+inference and cannot detect changes to a deployed model or its current latency.
+A production gate would need fresh candidate metrics tied to the release.
+Branch protection is not configured here, so a failed job alone does not
+enforce a merge policy.
+
 ## Limitations and learning
 
 A consistent wrong answer can score 100% consistency, so accuracy has its own

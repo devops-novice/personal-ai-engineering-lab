@@ -1,0 +1,66 @@
+name: AI Quality Gate
+
+on:
+  push:
+    branches: [experiment/006-ai-regression-gates, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: experiments/006-ai-regression-gates
+
+jobs:
+  verification:
+    name: Regression Engine Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Run unit tests
+        id: tests
+        run: python -B -m unittest -v
+      - name: Verify fixture outcomes
+        if: success() || steps.tests.outcome == 'failure'
+        run: python verify_fixtures.py --output-dir reports/fixtures
+      - name: Upload verification diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fixture-diagnostics
+          path: experiments/006-ai-regression-gates/reports/fixtures/
+          if-no-files-found: warn
+
+  candidate:
+    name: Candidate Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Gate saved healthy fixture
+        run: |
+          mkdir -p reports
+          python regression.py \
+            --baseline ../005-ai-evaluation-harness/baselines/baseline-v1.json \
+            --candidate fixtures/healthy.json \
+            --thresholds thresholds.json \
+            --output reports/comparison.json
+      - name: Upload candidate comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-comparison
+          path: experiments/006-ai-regression-gates/reports/comparison.json
+          if-no-files-found: error
