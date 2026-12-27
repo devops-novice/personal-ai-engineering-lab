@@ -1,0 +1,7 @@
+{
+  "minimum_pass_percentage": 95,
+  "minimum_classification_consistency": 0.90,
+  "maximum_latency_increase_percentage": 25,
+  "maximum_execution_errors": 0,
+  "require_all_baseline_scenarios": true
+}
