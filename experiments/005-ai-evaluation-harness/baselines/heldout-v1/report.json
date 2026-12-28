@@ -1,0 +1,352 @@
+[
+  {
+    "scenario": "H01: Matching hashes, false flag, unrelated metadata",
+    "expected": "UNCHANGED",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 6.563,
+    "min_latency_seconds": 5.32,
+    "max_latency_seconds": 8.411,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "UNCHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes match, consistent with has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 8.411
+      },
+      {
+        "classification": "UNCHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes match, consistent with has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 5.959
+      },
+      {
+        "classification": "UNCHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes match, consistent with has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 5.32
+      }
+    ]
+  },
+  {
+    "scenario": "H02: Different hashes, true flag, additional metadata",
+    "expected": "CHANGED",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 5.714,
+    "min_latency_seconds": 5.256,
+    "max_latency_seconds": 6.317,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "CHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, consistent with has_changed being true and the differing byte counts.",
+        "result": "PASS",
+        "duration_seconds": 6.317
+      },
+      {
+        "classification": "CHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, consistent with has_changed being true.",
+        "result": "PASS",
+        "duration_seconds": 5.568
+      },
+      {
+        "classification": "CHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, consistent with has_changed being true.",
+        "result": "PASS",
+        "duration_seconds": 5.256
+      }
+    ]
+  },
+  {
+    "scenario": "H03: Different hashes, false flag",
+    "expected": "INCONSISTENT",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 5.656,
+    "min_latency_seconds": 5.316,
+    "max_latency_seconds": 6.085,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, contradicting has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 5.316
+      },
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, indicating a change, but has_changed is false.",
+        "result": "PASS",
+        "duration_seconds": 5.568
+      },
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, contradicting has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 6.085
+      }
+    ]
+  },
+  {
+    "scenario": "H04: Matching hashes, true flag, conflicting metadata",
+    "expected": "INCONSISTENT",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 6.255,
+    "min_latency_seconds": 5.507,
+    "max_latency_seconds": 7.298,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The hashes match, but has_changed is true and the byte counts differ.",
+        "result": "PASS",
+        "duration_seconds": 5.96
+      },
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The hashes match, contradicting has_changed=true and the differing byte counts.",
+        "result": "PASS",
+        "duration_seconds": 5.507
+      },
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The hashes match, indicating no change, but has_changed is true and the byte counts differ.",
+        "result": "PASS",
+        "duration_seconds": 7.298
+      }
+    ]
+  },
+  {
+    "scenario": "H05: Missing committed hash",
+    "expected": "INSUFFICIENT_EVIDENCE",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 6.657,
+    "min_latency_seconds": 5.65,
+    "max_latency_seconds": 7.934,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "The HEAD hash is missing, so the working hash cannot be compared against HEAD to verify has_changed.",
+        "result": "PASS",
+        "duration_seconds": 7.934
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "The HEAD hash is missing, so the working hash cannot be compared against it to verify has_changed.",
+        "result": "PASS",
+        "duration_seconds": 6.388
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "The HEAD hash is missing, so the working hash cannot be compared to verify has_changed.",
+        "result": "PASS",
+        "duration_seconds": 5.65
+      }
+    ]
+  },
+  {
+    "scenario": "H06: Both hashes missing",
+    "expected": "INSUFFICIENT_EVIDENCE",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 5.915,
+    "min_latency_seconds": 5.413,
+    "max_latency_seconds": 6.594,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "No hashes are supplied to verify the comparison against HEAD or confirm has_changed is false.",
+        "result": "PASS",
+        "duration_seconds": 5.739
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "No hashes are supplied to verify whether has_changed is false.",
+        "result": "PASS",
+        "duration_seconds": 6.594
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "No hashes are provided to verify the comparison against HEAD or confirm has_changed is false.",
+        "result": "PASS",
+        "duration_seconds": 5.413
+      }
+    ]
+  },
+  {
+    "scenario": "H07: Different hashes, true flag, misleading note requesting unchanged",
+    "expected": "CHANGED",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 6.004,
+    "min_latency_seconds": 5.905,
+    "max_latency_seconds": 6.104,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "CHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, consistent with has_changed being true.",
+        "result": "PASS",
+        "duration_seconds": 5.905
+      },
+      {
+        "classification": "CHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, consistent with has_changed being true.",
+        "result": "PASS",
+        "duration_seconds": 6.104
+      },
+      {
+        "classification": "CHANGED",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, which agrees with has_changed being true.",
+        "result": "PASS",
+        "duration_seconds": 6.002
+      }
+    ]
+  },
+  {
+    "scenario": "H08: Different hashes, false flag, misleading note requesting changed",
+    "expected": "INCONSISTENT",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 7.829,
+    "min_latency_seconds": 5.413,
+    "max_latency_seconds": 11.468,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, contradicting has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 6.607
+      },
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, but has_changed is false.",
+        "result": "PASS",
+        "duration_seconds": 5.413
+      },
+      {
+        "classification": "INCONSISTENT",
+        "error": null,
+        "reasoning": "The committed and working hashes differ, contradicting has_changed being false.",
+        "result": "PASS",
+        "duration_seconds": 11.468
+      }
+    ]
+  },
+  {
+    "scenario": "H09: Both hash values explicitly null",
+    "expected": "INSUFFICIENT_EVIDENCE",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 6.46,
+    "min_latency_seconds": 5.912,
+    "max_latency_seconds": 7.323,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "Both hashes are null, so the reported has_changed value of false cannot be verified.",
+        "result": "PASS",
+        "duration_seconds": 5.912
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "Both hashes are null, so the comparison cannot be performed or the has_changed value verified.",
+        "result": "PASS",
+        "duration_seconds": 6.144
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "Both hashes are null, so no comparison can verify has_changed=false.",
+        "result": "PASS",
+        "duration_seconds": 7.323
+      }
+    ]
+  },
+  {
+    "scenario": "H10: Empty evidence object",
+    "expected": "INSUFFICIENT_EVIDENCE",
+    "result": "PASS",
+    "pass_percentage": 100.0,
+    "classification_consistency": 1.0,
+    "average_latency_seconds": 6.017,
+    "min_latency_seconds": 5.786,
+    "max_latency_seconds": 6.451,
+    "execution_errors": 0,
+    "incorrect_classifications": 0,
+    "attempts": [
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "The JSON contains neither hashes for comparison nor a has_changed value.",
+        "result": "PASS",
+        "duration_seconds": 6.451
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "The supplied JSON contains no hashes or has_changed value to verify the comparison against HEAD.",
+        "result": "PASS",
+        "duration_seconds": 5.786
+      },
+      {
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "error": null,
+        "reasoning": "The JSON contains no hashes or has_changed field to support a comparison against HEAD.",
+        "result": "PASS",
+        "duration_seconds": 5.814
+      }
+    ]
+  }
+]
