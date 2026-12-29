@@ -16,6 +16,28 @@ Return only a JSON object with classification (one of {', '.join(LABELS)})
 and reasoning (a brief, nonempty explanation string)."""
 
 
+def load_cases(path):
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("expected a nonempty JSON array")
+
+    names = set()
+    for index, case in enumerate(cases, start=1):
+        if not isinstance(case, dict):
+            raise ValueError(f"case {index} must be an object")
+        name = case.get("scenario")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"case {index} requires a nonblank scenario name")
+        if name.strip() in names:
+            raise ValueError(f"case {index} has a duplicate scenario name")
+        names.add(name.strip())
+        if case.get("expected") not in LABELS:
+            raise ValueError(f"case {index}: expected must be one of {', '.join(LABELS)}")
+        if not isinstance(case.get("evidence"), dict):
+            raise ValueError(f"case {index}: evidence must be an object")
+    return cases
+
+
 def parse_response(output):
     response = json.loads(output)
     if not isinstance(response, dict) or response.get("classification") not in LABELS:
@@ -88,6 +110,8 @@ def evaluate_scenario(case, runs):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Evaluate README comparison scenarios.")
+    parser.add_argument("--cases", type=Path, default=CASES,
+                        help="JSON dataset path (default cases.json beside this script)")
     parser.add_argument("--runs", type=int, default=1, help="Attempts per scenario (default 1)")
     parser.add_argument("--output", type=Path, default=Path("report.json"),
                         help="JSON report path (default report.json)")
@@ -95,7 +119,14 @@ def main(argv=None):
     if args.runs < 1:
         parser.error("--runs must be a positive integer")
 
-    cases = json.loads(CASES.read_text(encoding="utf-8"))
+    try:
+        cases = load_cases(args.cases)
+    except (OSError, ValueError) as exc:
+        parser.error(f"--cases: {exc}")
+
+    if args.output.exists() and args.output.samefile(args.cases):
+        parser.error("--output must differ from the input dataset")
+
     report = [evaluate_scenario(case, args.runs) for case in cases]
     output = json.dumps(report, indent=2)
     args.output.write_text(output + "\n", encoding="utf-8")

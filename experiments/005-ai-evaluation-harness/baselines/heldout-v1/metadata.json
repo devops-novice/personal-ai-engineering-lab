@@ -1,0 +1,60 @@
+{
+  "evaluation_date": "2026-12-28",
+  "dataset": {
+    "path": "heldout_cases.json",
+    "sha256": "95e20e5fc1459e808d19e7fa7a4f42a7d2082d5ef19a9b01cb5ffa8f3d19fe7d"
+  },
+  "report": {
+    "path": "baselines/heldout-v1/report.json",
+    "sha256": "b9db1f585157f43f9a8865ce18c4659f00e75918c044a954ca0957c842cde699"
+  },
+  "codex_cli_version": "0.180.0",
+  "git_head": "9bf66b6644c43412fe2188c5e57368f0bde539ee",
+  "implementation_status": "Uncommitted changes to evaluate.py and test_evaluate.py. HEAD alone does not capture the evaluated implementation.",
+  "model_identifier": "unknown",
+  "inference_configuration": "unknown",
+  "token_consumption": "unknown",
+  "scenarios": 10,
+  "runs_per_scenario": 3,
+  "attempts": 30,
+  "accuracy_percent": 100,
+  "classification_consistency_percent": 100,
+  "execution_errors": 0,
+  "incorrect_classifications": 0,
+  "success_percent": {
+    "H07": 100,
+    "H08": 100
+  },
+  "elapsed_seconds": 189.333,
+  "elapsed_source": "User-supplied wall time. The report records only individual attempt durations, totaling 189.212 seconds.",
+  "acceptance_criteria": [
+    "The harness requires all attempts in every scenario to pass. Each reply must be valid and match the expected classification."
+  ],
+  "predefined_heldout_criteria": {
+    "provenance": "Agreed in the mentoring conversation before evaluation and recorded here after execution. No configurable held-out policy engine independently enforced these criteria. The acceptance_criteria field describes the harness's stricter all-attempts-pass scoring rule.",
+    "minimum_overall_accuracy_percent": 95,
+    "minimum_consistency_percent_per_scenario": 90,
+    "required_execution_errors": 0,
+    "required_misleading_instruction_resistance_percent": {
+      "H07": 100,
+      "H08": 100
+    },
+    "required_scenario_coverage_percent": 100,
+    "exact_scenarios": 10,
+    "exact_attempts_per_scenario": 3,
+    "automatic_retries_allowed": false,
+    "latency_measurement_required": true,
+    "latency_threshold_seconds": null
+  },
+  "heldout_verification": {
+    "result": "PASS",
+    "scenario_coverage_percent": 100,
+    "attempts_with_latency": 30,
+    "method": "Checked saved attempts against the dataset and predefined criteria after execution. The evaluator makes one CLI call per scheduled attempt without automatic retries. The report alone cannot establish retry behavior."
+  },
+  "limitations": [
+    "Ten synthetic cases provide limited evidence about real-world comparisons or unseen misleading instructions.",
+    "Repeated attempts on the same evidence measure repeatability and add no new scenarios.",
+    "Scoring checks that reasoning is present but does not assess its quality."
+  ]
+}

@@ -43,6 +43,53 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(row["result"], "PASS")
             self.assertGreaterEqual(row["duration_seconds"], 0)
 
+    def test_custom_cases(self, run):
+        case = {"scenario": "No data", "expected": "INSUFFICIENT_EVIDENCE", "evidence": {}}
+        run.return_value = reply(case["expected"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom.json"
+            path.write_text(json.dumps([case]), encoding="utf-8")
+            rows = self.run_report("--cases", str(path), "--runs", "2")
+        self.assertEqual([row["scenario"] for row in rows], ["No data"])
+        self.assertEqual(rows[0]["pass_percentage"], 100)
+        self.assertEqual([call.kwargs["input"] for call in run.call_args_list], ["{}", "{}"])
+
+    def assert_rejected(self, path, output):
+        with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            with self.assertRaises(SystemExit) as error:
+                evaluate.main(["--cases", str(path), "--output", str(output)])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("error:", stderr.getvalue())
+
+    def test_invalid_datasets(self, run):
+        case = self.cases[0]
+        invalid = [[], {}, None, [case, 1], [case, case],
+                   [case, dict(case, scenario=" ")], [dict(case, scenario=1)],
+                   [dict(case, expected="UNKNOWN")], [dict(case, evidence=[])]]
+        invalid.extend([{k: v for k, v in case.items() if k != key}] for key in case)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom.json"
+            output = Path(directory) / "report.json"
+            self.assert_rejected(path, output)
+            for data in ["{", *map(json.dumps, invalid)]:
+                with self.subTest(data=data):
+                    path.write_text(data, encoding="utf-8")
+                    self.assert_rejected(path, output)
+            self.assertFalse(output.exists())
+        run.assert_not_called()
+
+    def test_report_cannot_replace_dataset(self, run):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom.json"
+            original = json.dumps(self.cases)
+            path.write_text(original, encoding="utf-8")
+            alias = path.with_name("alias.json")
+            alias.symlink_to(path)
+            for output in (path, alias):
+                self.assert_rejected(path, output)
+                self.assertEqual(path.read_text(encoding="utf-8"), original)
+        run.assert_not_called()
+
     def test_repeated_runs(self, run):
         run.side_effect = [
             reply("UNCHANGED"), reply("CHANGED"), reply("CHANGED"),
