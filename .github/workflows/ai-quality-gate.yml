@@ -2,7 +2,7 @@ name: AI Quality Gate
 
 on:
   push:
-    branches: [experiment/006-ai-regression-gates, main]
+    branches: [experiment/006-ai-regression-gates, experiment/006-independent-assurance, main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -63,4 +63,45 @@ jobs:
         with:
           name: candidate-comparison
           path: experiments/006-ai-regression-gates/reports/comparison.json
+          if-no-files-found: error
+
+  assurance:
+    name: Independent Evaluation Assurance
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/005-ai-evaluation-harness
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Discover and run at least 30 unit tests
+        run: |
+          python -B - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover(".", pattern="test_*.py")
+          count = suite.countTestCases()
+          if count < 30:
+              raise SystemExit(f"Discovered {count} tests, expected at least 30")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+          PY
+      - name: Verify held-out evidence
+        run: |
+          python -B verify_heldout.py \
+            --dataset heldout_cases.json \
+            --report baselines/heldout-v1/report.json \
+            --metadata baselines/heldout-v1/metadata.json \
+            --policy heldout_policy.json > heldout-verification.json
+      - name: Upload held-out verification result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: heldout-verification
+          path: experiments/005-ai-evaluation-harness/heldout-verification.json
           if-no-files-found: error
