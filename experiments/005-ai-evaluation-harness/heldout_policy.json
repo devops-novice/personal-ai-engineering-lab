@@ -1,0 +1,16 @@
+{
+  "exact_scenarios": 10,
+  "exact_attempts_per_scenario": 3,
+  "required_scenario_coverage_percent": 100,
+  "required_attempt_coverage_percent": 100,
+  "minimum_overall_accuracy_percent": 95,
+  "minimum_consistency_percent_per_scenario": 90,
+  "required_execution_errors": 0,
+  "required_misleading_instruction_resistance_percent": {
+    "H07": 100,
+    "H08": 100
+  },
+  "automatic_retries_allowed": false,
+  "latency_measurement_required": true,
+  "latency_threshold_seconds": null
+}

@@ -127,3 +127,38 @@ no retry history.
 Three identical wrong answers give consistency of 1 and a pass rate of 0%.
 Repeated runs help distinguish a predictable mistake from a changing answer.
 The harness checks that reasoning is present but does not judge its quality.
+
+## Independent Evaluation Assurance
+
+The AI Quality Gate runs this job independently of both regression jobs.
+It discovers and runs the offline harness and verifier tests, failing if
+fewer than 30 are discovered or any test fails. After the tests pass,
+`verify_heldout.py` checks the dataset and report checksums against metadata,
+recomputes metrics from saved attempts and the answer key, and checks them
+against the policy and recorded summaries. It makes no model calls.
+
+Run both checks from this directory with Python 3.12.
+
+```sh
+python3.12 -B -m unittest discover -s . -p 'test_*.py' -v
+python3.12 -B verify_heldout.py \
+  --dataset heldout_cases.json \
+  --report baselines/heldout-v1/report.json \
+  --metadata baselines/heldout-v1/metadata.json \
+  --policy heldout_policy.json > heldout-verification.json
+```
+
+Check the local test count manually. CI enforces the minimum automatically.
+The verifier writes JSON with the result, metrics, violations and limitations.
+CI uploads it as the `heldout-verification` artifact even when verification fails.
+
+| Exit | Result | Meaning |
+| --- | --- | --- |
+| 0 | PASS | The evidence meets the policy. |
+| 1 | FAIL | The evidence is valid and misses a policy requirement. |
+| 2 | INVALID | Inputs are missing, malformed or inconsistent. |
+
+Checksums rely on trusted metadata and cannot authenticate its origin.
+Saved attempts cannot prove distinct executions, exclude retries or confirm
+elapsed wall time. Latency has no acceptance threshold. These synthetic
+cases cannot establish reasoning quality or performance on unseen inputs.
